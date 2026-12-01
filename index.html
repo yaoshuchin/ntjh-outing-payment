@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>南投國中戶外教學請款流程</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --primary: #1e3a8a;
+      --primary-light: #2563eb;
+      --primary-soft: #eff6ff;
+      --accent: #0f766e;
+      --accent-soft: #f0fdfa;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --danger: #dc2626;
+      --success: #15803d;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    /* Password Gate */
+    #authOverlay {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #0f766e 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 9999;
+    }
+
+    .auth-card {
+      background: var(--surface);
+      width: 100%;
+      max-width: 420px;
+      border-radius: 16px;
+      padding: 36px 32px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+      text-align: center;
+    }
+
+    .auth-badge {
+      display: inline-block;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 13px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .auth-card h1 {
+      margin: 0 0 8px;
+      font-size: 22px;
+      color: var(--text);
+    }
+
+    .auth-card p.subtitle {
+      margin: 0 0 24px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .auth-input {
+      width: 100%;
+      padding: 12px 14px;
+      font-size: 16px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      outline: none;
+      transition: border-color 0.2s;
+      text-align: center;
+      letter-spacing: 2px;
+    }
+
+    .auth-input:focus {
+      border-color: var(--primary-light);
+    }
+
+    .auth-btn {
+      width: 100%;
+      margin-top: 14px;
+      padding: 12px;
+      font-size: 16px;
+      font-weight: 700;
+      color: #fff;
+      background: var(--primary);
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .auth-btn:hover { background: var(--primary-light); }
+
+    .auth-error {
+      margin-top: 10px;
+      font-size: 13px;
+      color: var(--danger);
+      min-height: 20px;
+    }
+
+    .auth-note {
+      margin-top: 16px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* Main App */
+    #app { display: none; }
+
+    header {
+      background: linear-gradient(120deg, #1e3a8a, #0f766e);
+      color: #fff;
+      padding: 20px 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .header-title h1 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 800;
+    }
+
+    .header-title p {
+      margin: 4px 0 0;
+      font-size: 13px;
+      opacity: 0.9;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .status-pill {
+      background: rgba(255, 255, 255, 0.2);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .lock-btn {
+      background: rgba(255, 255, 255, 0.15);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      padding: 6px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .lock-btn:hover { background: rgba(255, 255, 255, 0.28); }
+
+    .container {
+      max-width: 1120px;
+      margin: 24px auto 48px;
+      padding: 0 20px;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .tab-btn {
+      padding: 10px 18px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 22px 24px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 18px;
+      color: var(--primary);
+      border-left: 4px solid var(--primary);
+      padding-left: 10px;
+    }
+
+    /* Timeline Stages */
+    .stage-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 16px;
+    }
+
+    .stage-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--primary-light);
+      border-radius: 10px;
+      padding: 16px;
+    }
+
+    .stage-card.accent { border-top-color: var(--accent); }
+
+    .stage-num {
+      display: inline-block;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 800;
+      padding: 2px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .stage-card h3 {
+      margin: 0 0 8px;
+      font-size: 16px;
+    }
+
+    .stage-meta {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .role-box {
+      background: var(--accent-soft);
+      border: 1px solid #99f6e4;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 13px;
+      color: #115e59;
+      margin-top: 10px;
+    }
+
+    /* Tables */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      margin-top: 10px;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--surface-alt);
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+
+    /* Calculator */
+    .calc-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .field input {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 15px;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .stat-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+
+    .stat-box.highlight {
+      background: var(--primary-soft);
+      border-color: #93c5fd;
+    }
+
+    .stat-label { font-size: 12px; color: var(--muted); }
+    .stat-val { font-size: 20px; font-weight: 800; color: var(--text); margin-top: 4px; }
+    .stat-box.highlight .stat-val { color: var(--primary); }
+
+    .memo-preview {
+      margin-top: 16px;
+      background: #f8fafc;
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      font-size: 14px;
+      white-space: pre-line;
+    }
+
+    .btn {
+      display: inline-block;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      border: none;
+    }
+
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-light); }
+    .btn-outline { background: #fff; color: var(--primary); border: 1px solid var(--primary); }
+    .btn-outline:hover { background: var(--primary-soft); }
+
+    /* Downloads */
+    .doc-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 14px;
+    }
+
+    .doc-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      background: var(--surface-alt);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .doc-card h4 { margin: 0 0 4px; font-size: 15px; }
+    .doc-card p { margin: 0; font-size: 13px; color: var(--muted); }
+
+    /* Checklist */
+    .progress-bar {
+      width: 100%;
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 10px 0 16px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      width: 0%;
+      transition: width 0.25s;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border-bottom: 1px solid #e2e8f0;
+      cursor: pointer;
+    }
+
+    .check-item:last-child { border-bottom: none; }
+    .check-item input { margin-top: 4px; width: 17px; height: 17px; cursor: pointer; }
+    .check-item.done span { text-decoration: line-through; color: var(--muted); }
+
+    footer {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      padding: 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 密碼鎖定畫面 -->
+  <div id="authOverlay" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+    <div class="auth-card">
+      <div class="auth-badge">校內行政作業專區</div>
+      <h1 id="authTitle">南投國中戶外教學請款流程</h1>
+      <p class="subtitle">學務處訓育組／總務處／會計室 履約驗收與結算核銷指引</p>
+      <input
+        id="pwdInput"
+        class="auth-input"
+        type="password"
+        placeholder="請輸入存取密碼"
+        autocomplete="off"
+      />
+      <button id="pwdBtn" class="auth-btn" type="button">進入系統</button>
+      <div id="pwdError" class="auth-error" aria-live="polite"></div>
+      <div class="auth-note">請向管理員或承辦人員洽詢密碼</div>
+    </div>
+  </div>
+
+  <!-- 主內容 -->
+  <div id="app">
+    <header>
+      <div class="header-inner">
+        <div class="header-title">
+          <h1>南投國中戶外教學請款流程</h1>
+          <p>訓育組長作業導引・四階段流程・結算試算與 Word 表單下載</p>
+        </div>
+        <div class="header-actions">
+          <span class="status-pill">已驗證</span>
+          <button id="lockBtn" class="lock-btn" type="button">鎖定離開</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <nav class="tabs" aria-label="功能分頁">
+        <button class="tab-btn active" data-tab="overview" type="button">1. 流程總覽與分工</button>
+        <button class="tab-btn" data-tab="calculator" type="button">2. 結算金額試算器</button>
+        <button class="tab-btn" data-tab="forms" type="button">3. Word 表單下載</button>
+        <button class="tab-btn" data-tab="checklist" type="button">4. 訓育組長檢核表</button>
+      </nav>
+
+      <!-- Tab 1: 流程總覽 -->
+      <section id="tab-overview" class="tab-panel active">
+        <div class="card">
+          <h2>四階段請款與驗收作業流程（依實際辦理順序）</h2>
+          <p style="font-size:14px; color:var(--muted); margin-top:0;">
+            註：歸檔 PDF 係由「驗收證明書」裝訂在最前；實際辦理則從<strong>廠商報完工 → 訓育組結算簽呈 → 總務處簽辦驗收 → 會同驗收核章</strong>依序推進。
+          </p>
+          <div class="stage-grid">
+            <div class="stage-card">
+              <span class="stage-num">階段 1｜10/31–11/3</span>
+              <h3>履約完成確認</h3>
+              <div class="stage-meta">
+                <strong>表單：</strong>01_履約完成報告書<br />
+                <strong>主辦：</strong>廠商提出 → 總務處收文<br />
+                <strong>會辦：</strong>訓育組、學務處、會計室
+              </div>
+              <div class="role-box">
+                <strong>訓育組長任務：</strong>確認活動起訖日依約完成，於報告書批註「已確實達成並在指定日期內履約」並核章。
+              </div>
+            </div>
+
+            <div class="stage-card accent">
+              <span class="stage-num">階段 2｜11/10</span>
+              <h3>契約金額結算簽呈</h3>
+              <div class="stage-meta">
+                <strong>表單：</strong>02_簽於學務處_契約金額結算<br />
+                <strong>主辦：</strong>學務處（訓育組主簽）<br />
+                <strong>會辦：</strong>總務處、會計室 → 校長決行
+              </div>
+              <div class="role-box">
+                <strong>訓育組長任務：</strong>統計實到學生/師長、手續費與臨時未出席半價退費，先與廠商對帳一致後上簽核示。
+              </div>
+            </div>
+
+            <div class="stage-card">
+              <span class="stage-num">階段 3｜11/11</span>
+              <h3>簽辦書面驗收</h3>
+              <div class="stage-meta">
+                <strong>表單：</strong>03_簽於總務處_辦理書面驗收<br />
+                <strong>主辦：</strong>總務處（事務組主簽）<br />
+                <strong>監驗：</strong>會計室（書面審核監辦）
+              </div>
+              <div class="role-box">
+                <strong>訓育組長任務：</strong>配合排定驗收時間（例 11/13 上午 10 時），確認由學務主任擔任主驗人員。
+              </div>
+            </div>
+
+            <div class="stage-card accent">
+              <span class="stage-num">階段 4｜11/13</span>
+              <h3>驗收紀錄與結算核章</h3>
+              <div class="stage-meta">
+                <strong>表單：</strong>04～07 結算表、驗收紀錄、證明書<br />
+                <strong>主驗：</strong>學務主任｜<strong>記錄：</strong>事務組長<br />
+                <strong>監驗：</strong>會計室｜<strong>印信：</strong>總務處用印
+              </div>
+              <div class="role-box">
+                <strong>訓育組長任務：</strong>核對廠商與學校結算表數字一致、協助學務主任確認 5 項驗收項目並於學校版結算表核章。
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>114 學年度案例基準數據（案號：114-03-12-003-02）</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>項目</th>
+                <th>計算說明</th>
+                <th class="num">契約人數/金額</th>
+                <th class="num">結算人數/金額</th>
+                <th class="num">增減金額</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>參加學生</td>
+                <td>單價 5,750 元/人（實到 155 人，少 14 人）</td>
+                <td class="num">169 人 / 971,750</td>
+                <td class="num">155 人 / 891,250</td>
+                <td class="num">-80,500</td>
+              </tr>
+              <tr>
+                <td>繳費手續費</td>
+                <td>由旅行社自行吸收，每名實到學生扣 6 元</td>
+                <td class="num">0 人 / 0</td>
+                <td class="num">155 人 / -930</td>
+                <td class="num">-930</td>
+              </tr>
+              <tr>
+                <td>臨時未出席半價</td>
+                <td>303 2 號因身心不適未出席，(5,750 - 6) × 50%</td>
+                <td class="num">-</td>
+                <td class="num">1 人 / 2,872</td>
+                <td class="num">+2,872</td>
+              </tr>
+              <tr>
+                <td>隨隊師長</td>
+                <td>單價 5,750 元/人（依契約核實）</td>
+                <td class="num">9 人 / 51,750</td>
+                <td class="num">9 人 / 51,750</td>
+                <td class="num">0</td>
+              </tr>
+              <tr>
+                <th>合計</th>
+                <th>結算總價：新台幣玖拾肆萬肆仟玖佰肆拾貳元整</th>
+                <th class="num">1,023,500</th>
+                <th class="num">944,942</th>
+                <th class="num">-78,558</th>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Tab 2: 結算金額試算器 -->
+      <section id="tab-calculator" class="tab-panel">
+        <div class="card">
+          <h2>戶外教學結算金額試算器（自動產生簽呈說明）</h2>
+          <div class="calc-grid">
+            <div class="field">
+              <label for="c_price">每人團費單價（元）</label>
+              <input id="c_price" type="number" value="5750" min="0" />
+            </div>
+            <div class="field">
+              <label for="c_stu_plan">契約學生人數（人）</label>
+              <input id="c_stu_plan" type="number" value="169" min="0" />
+            </div>
+            <div class="field">
+              <label for="c_tea_plan">契約師長人數（人）</label>
+              <input id="c_tea_plan" type="number" value="9" min="0" />
+            </div>
+            <div class="field">
+              <label for="c_stu_real">實際參加學生（人）</label>
+              <input id="c_stu_real" type="number" value="155" min="0" />
+            </div>
+            <div class="field">
+              <label for="c_tea_real">實際隨隊師長（人）</label>
+              <input id="c_tea_real" type="number" value="9" min="0" />
+            </div>
+            <div class="field">
+              <label for="c_fee">學生手續費扣款（元/人）</label>
+              <input id="c_fee" type="number" value="6" min="0" />
+            </div>
+            <div class="field">
+              <label for="c_half_cnt">臨時未出席付半價人數（人）</label>
+              <input id="c_half_cnt" type="number" value="1" min="0" />
+            </div>
+            <div class="field">
+              <label for="c_half_pct">臨時未出席支付比例（%）</label>
+              <input id="c_half_pct" type="number" value="50" min="0" max="100" />
+            </div>
+          </div>
+
+          <div class="summary-grid">
+            <div class="stat-box">
+              <div class="stat-label">原契約總金額</div>
+              <div class="stat-val" id="res_contract">1,023,500 元</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">淨減少金額</div>
+              <div class="stat-val" id="res_diff">-78,558 元</div>
+            </div>
+            <div class="stat-box highlight">
+              <div class="stat-label">最終結算總價</div>
+              <div class="stat-val" id="res_final">944,942 元</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">結算總價（中文大寫）</div>
+              <div class="stat-val" id="res_chinese" style="font-size:15px;">新台幣玖拾肆萬肆仟玖佰肆拾貳元整</div>
+            </div>
+          </div>
+
+          <div class="memo-preview" id="memoPreview"></div>
+          <div style="margin-top:12px;">
+            <button id="copyMemoBtn" class="btn btn-primary" type="button">複製《簽於學務處》說明段</button>
+            <span id="copyStatus" style="margin-left:10px; font-size:13px; color:var(--success);"></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab 3: Word 表單下載 -->
+      <section id="tab-forms" class="tab-panel">
+        <div class="card">
+          <h2>工作流程明細與可編輯 Word 表單</h2>
+          <div class="doc-grid">
+            <div class="doc-card">
+              <div>
+                <h4>📘 南投國中戶外教學請款流程明細（Word）</h4>
+                <p>完整 4 階段分工表、金額計算公式拆解與訓育組長實戰檢核表。</p>
+              </div>
+              <a class="btn btn-primary" href="./南投國中戶外教學請款流程.docx" download>下載流程明細 (.docx)</a>
+            </div>
+            <div class="doc-card">
+              <div>
+                <h4>📦 全套可編輯表單彙整（7 件合一）</h4>
+                <p>依實際辦理順序（01～07）整併為單一 Word 檔，含橫式結算表。</p>
+              </div>
+              <a class="btn btn-primary" href="./1151118戶外教學請款流程_全套可編輯表單.docx" download>下載全套表單 (.docx)</a>
+            </div>
+            <div class="doc-card">
+              <div>
+                <h4>📄 原件掃描參考（PDF）</h4>
+                <p>114 學年度三年級戶外教育教學活動原始歸檔掃描檔。</p>
+              </div>
+              <a class="btn btn-outline" href="./1151118戶外教學請款流程.pdf" target="_blank" rel="noopener">開啟原始 PDF</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>分件獨立表單（依辦理順序 01 → 07）</h2>
+          <div class="doc-grid">
+            <div class="doc-card">
+              <div><h4>01_履約完成報告書</h4><p>階段 1｜廠商報完工、訓育組會簽確認履約。</p></div>
+              <a class="btn btn-outline" href="./word表單/01_履約完成報告書.docx" download>下載 .docx</a>
+            </div>
+            <div class="doc-card">
+              <div><h4>02_簽於學務處_契約金額結算</h4><p>階段 2｜訓育組主簽，條列人數異動與扣款算式。</p></div>
+              <a class="btn btn-outline" href="./word表單/02_簽於學務處_契約金額結算.docx" download>下載 .docx</a>
+            </div>
+            <div class="doc-card">
+              <div><h4>03_簽於總務處_辦理書面驗收</h4><p>階段 3｜總務處簽辦書面驗收與指派主驗人。</p></div>
+              <a class="btn btn-outline" href="./word表單/03_簽於總務處_辦理書面驗收.docx" download>下載 .docx</a>
+            </div>
+            <div class="doc-card">
+              <div><h4>04_結算明細表_廠商版</h4><p>階段 4｜廠商檢附並蓋公司大小章之結算明細。</p></div>
+              <a class="btn btn-outline" href="./word表單/04_結算明細表_廠商版.docx" download>下載 .docx</a>
+            </div>
+            <div class="doc-card">
+              <div><h4>05_結算明細表_學校版（橫式）</h4><p>階段 4｜契約 vs. 結算對照表，訓育組長核章處。</p></div>
+              <a class="btn btn-outline" href="./word表單/05_結算明細表_學校版.docx" download>下載 .docx</a>
+            </div>
+            <div class="doc-card">
+              <div><h4>06_驗收紀錄</h4><p>階段 4｜5 項履約檢核確認、學務主任主驗簽章。</p></div>
+              <a class="btn btn-outline" href="./word表單/06_驗收紀錄.docx" download>下載 .docx</a>
+            </div>
+            <div class="doc-card">
+              <div><h4>07_勞務結算驗收證明書</h4><p>階段 4｜總務處編列發文字號並加蓋機關印信。</p></div>
+              <a class="btn btn-outline" href="./word表單/07_勞務結算驗收證明書.docx" download>下載 .docx</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab 4: 訓育組長檢核表 -->
+      <section id="tab-checklist" class="tab-panel">
+        <div class="card">
+          <h2>訓育組長實戰檢核表（自動儲存進度）</h2>
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <span id="checkProgressText" style="font-size:14px; font-weight:700; color:var(--accent);">完成進度：0 / 8</span>
+            <button id="resetChecklistBtn" class="btn btn-outline" type="button">重置清單</button>
+          </div>
+          <div class="progress-bar"><div id="progressFill" class="progress-fill"></div></div>
+          <div id="checklistContainer"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      南投縣立南投國民中學｜戶外教學請款與驗收流程作業系統
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const TARGET_HASH = 1421958184;
+      const SESSION_KEY = "ntjh_outing_verified_v1";
+      const CHECK_KEY = "ntjh_outing_checklist_v1";
+
+      function fnv1a(str) {
+        let h = 2166136261;
+        for (let i = 0; i < str.length; i++) {
+          h ^= str.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        return h >>> 0;
+      }
+
+      const authOverlay = document.getElementById("authOverlay");
+      const app = document.getElementById("app");
+      const pwdInput = document.getElementById("pwdInput");
+      const pwdBtn = document.getElementById("pwdBtn");
+      const pwdError = document.getElementById("pwdError");
+      const lockBtn = document.getElementById("lockBtn");
+
+      function unlock() {
+        authOverlay.style.display = "none";
+        app.style.display = "block";
+        pwdInput.value = "";
+        pwdError.textContent = "";
+      }
+
+      function lock() {
+        sessionStorage.removeItem(SESSION_KEY);
+        app.style.display = "none";
+        authOverlay.style.display = "flex";
+        pwdInput.value = "";
+        pwdError.textContent = "";
+        pwdInput.focus();
+      }
+
+      function verify() {
+        const val = pwdInput.value.trim();
+        if (fnv1a(val) === TARGET_HASH) {
+          sessionStorage.setItem(SESSION_KEY, "1");
+          unlock();
+        } else {
+          pwdError.textContent = "密碼錯誤，請重新輸入。";
+          pwdInput.select();
+        }
+      }
+
+      if (sessionStorage.getItem(SESSION_KEY) === "1") {
+        unlock();
+      }
+
+      pwdBtn.addEventListener("click", verify);
+      pwdInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") verify();
+      });
+      lockBtn.addEventListener("click", lock);
+
+      // Tabs
+      const tabBtns = document.querySelectorAll(".tab-btn");
+      const tabPanels = document.querySelectorAll(".tab-panel");
+      tabBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          tabBtns.forEach((b) => b.classList.remove("active"));
+          tabPanels.forEach((p) => p.classList.remove("active"));
+          btn.classList.add("active");
+          document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+        });
+      });
+
+      // Chinese Number Converter
+      function toChineseMoney(num) {
+        if (!Number.isFinite(num) || num < 0) return "新台幣零元整";
+        const digits = ["零", "壹", "貳", "參", "肆", "伍", "陸", "柒", "捌", "玖"];
+        const units = ["", "拾", "佰", "仟"];
+        const bigUnits = ["", "萬", "億"];
+        let n = Math.round(num);
+        if (n === 0) return "新台幣零元整";
+        let str = "";
+        let bigIdx = 0;
+        while (n > 0) {
+          const part = n % 10000;
+          if (part > 0) {
+            let partStr = "";
+            let p = part;
+            let zeroFlag = false;
+            for (let i = 0; i < 4 && p > 0; i++) {
+              const d = p % 10;
+              if (d === 0) {
+                if (partStr && !zeroFlag) partStr = "零" + partStr;
+                zeroFlag = true;
+              } else {
+                partStr = digits[d] + units[i] + partStr;
+                zeroFlag = false;
+              }
+              p = Math.floor(p / 10);
+            }
+            str = partStr + bigUnits[bigIdx] + str;
+          } else if (str && !str.startsWith("零")) {
+            str = "零" + str;
+          }
+          n = Math.floor(n / 10000);
+          bigIdx++;
+        }
+        return "新台幣" + str.replace(/零+$/, "") + "元整";
+      }
+
+      // Calculator
+      const calcIds = ["c_price", "c_stu_plan", "c_tea_plan", "c_stu_real", "c_tea_real", "c_fee", "c_half_cnt", "c_half_pct"];
+      function updateCalc() {
+        const price = Number(document.getElementById("c_price").value) || 0;
+        const stuPlan = Number(document.getElementById("c_stu_plan").value) || 0;
+        const teaPlan = Number(document.getElementById("c_tea_plan").value) || 0;
+        const stuReal = Number(document.getElementById("c_stu_real").value) || 0;
+        const teaReal = Number(document.getElementById("c_tea_real").value) || 0;
+        const fee = Number(document.getElementById("c_fee").value) || 0;
+        const halfCnt = Number(document.getElementById("c_half_cnt").value) || 0;
+        const halfPct = Number(document.getElementById("c_half_pct").value) || 0;
+
+        const contractTotal = (stuPlan + teaPlan) * price;
+        const diffPeople = (stuPlan + teaPlan) - (stuReal + teaReal);
+        const diffPeopleAmt = diffPeople * price;
+        const feeTotal = stuReal * fee;
+        const halfPerPerson = Math.round((price - fee) * (halfPct / 100));
+        const halfTotal = halfCnt * halfPerPerson;
+
+        const finalTotal = (stuReal + teaReal) * price - feeTotal + halfTotal;
+        const netDiff = finalTotal - contractTotal;
+
+        document.getElementById("res_contract").textContent = contractTotal.toLocaleString() + " 元";
+        document.getElementById("res_diff").textContent = (netDiff > 0 ? "+" : "") + netDiff.toLocaleString() + " 元";
+        document.getElementById("res_final").textContent = finalTotal.toLocaleString() + " 元";
+        document.getElementById("res_chinese").textContent = toChineseMoney(finalTotal);
+
+        const lines = [
+          "說明：",
+          `一、本案戶外教學活動實際參加學生人數 ${stuReal} 人，教師 ${teaReal} 人，共計 ${stuReal + teaReal} 人，較契約人數 ${stuPlan + teaPlan} 人${diffPeople >= 0 ? "減少" : "增加"} ${Math.abs(diffPeople)} 人，${diffPeople >= 0 ? "減少" : "增加"}金額 ${Math.abs(diffPeopleAmt).toLocaleString()} 元（${Math.abs(diffPeople)} 人 × ${price.toLocaleString()} 元）。`,
+        ];
+        if (halfCnt > 0) {
+          lines.push(`二、${halfCnt} 名學生因臨時身心不適未出席，依約支付 ${halfPct}% 費用，團費 ${price.toLocaleString()} 元扣除 ${fee} 元手續費後之 ${halfPct}%，故支付 ${halfTotal.toLocaleString()} 元。`);
+        }
+        lines.push(`${halfCnt > 0 ? "三" : "二"}、另學生繳納校外教學費用後產生之手續費由旅行社自行吸收，每名學生扣除 ${fee} 元，計扣除 ${feeTotal.toLocaleString()} 元（${stuReal} 人 × ${fee} 元）。`);
+        lines.push(`${halfCnt > 0 ? "四" : "三"}、綜上，本案契約結算金額較契約金額共計${netDiff <= 0 ? "減少" : "增加"} ${Math.abs(netDiff).toLocaleString()} 元，結算總價為 ${finalTotal.toLocaleString()} 元（${toChineseMoney(finalTotal)}）。`);
+
+        document.getElementById("memoPreview").textContent = lines.join("\n");
+      }
+
+      calcIds.forEach((id) => document.getElementById(id).addEventListener("input", updateCalc));
+      updateCalc();
+
+      document.getElementById("copyMemoBtn").addEventListener("click", () => {
+        const text = document.getElementById("memoPreview").textContent;
+        if (navigator.clipboard) {
+          navigator.clipboard.writeText(text).then(() => {
+            document.getElementById("copyStatus").textContent = "已複製到剪貼簿！";
+            setTimeout(() => (document.getElementById("copyStatus").textContent = ""), 2500);
+          });
+        }
+      });
+
+      // Checklist
+      const tasks = [
+        "活動出發前：確認遊覽車安全解說、駕駛員規範並留存紀錄或照片",
+        "活動期間：逐日清點學生與隨隊師長實際人數，留存臨時未出席證明",
+        "活動結束後 1–3 日：於廠商《履約完成報告書》會簽確認依期履約並核章",
+        "結算簽呈前：與旅行社對齊「實到人數、手續費、半價退費」數字",
+        "送出《簽於學務處》結算簽呈，會辦總務處、會計室並陳校長核決",
+        "配合總務處《簽於總務處》辦理書面驗收，確認由學務主任擔任主驗人",
+        "驗收當日：協助學務主任確認《驗收紀錄》5 項履約項目均符合契約",
+        "於《結算明細表（學校版）》學務處（訓育組）欄核章後交總務處用印請款"
+      ];
+
+      let savedChecks = [];
+      try {
+        savedChecks = JSON.parse(localStorage.getItem(CHECK_KEY) || "[]");
+      } catch (_) {
+        savedChecks = [];
+      }
+
+      const container = document.getElementById("checklistContainer");
+      function renderChecklist() {
+        container.innerHTML = "";
+        let doneCount = 0;
+        tasks.forEach((task, idx) => {
+          const checked = Boolean(savedChecks[idx]);
+          if (checked) doneCount++;
+          const label = document.createElement("label");
+          label.className = "check-item" + (checked ? " done" : "");
+          const cb = document.createElement("input");
+          cb.type = "checkbox";
+          cb.checked = checked;
+          cb.addEventListener("change", () => {
+            savedChecks[idx] = cb.checked;
+            localStorage.setItem(CHECK_KEY, JSON.stringify(savedChecks));
+            renderChecklist();
+          });
+          const span = document.createElement("span");
+          span.textContent = `${idx + 1}. ${task}`;
+          label.appendChild(cb);
+          label.appendChild(span);
+          container.appendChild(label);
+        });
+        document.getElementById("checkProgressText").textContent = `完成進度：${doneCount} / ${tasks.length}`;
+        document.getElementById("progressFill").style.width = `${(doneCount / tasks.length) * 100}%`;
+      }
+
+      document.getElementById("resetChecklistBtn").addEventListener("click", () => {
+        savedChecks = [];
+        localStorage.removeItem(CHECK_KEY);
+        renderChecklist();
+      });
+
+      renderChecklist();
+    })();
+  </script>
+</body>
+</html>
